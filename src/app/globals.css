@@ -294,11 +294,11 @@ body {
   object-fit: cover;
 }
 
-/* The hero's accent graphic: geometric boxes in the accent, on a ground graded
-   to exactly the page's paper so it leaves no block of its own colour behind.
+/* The hero's object: a twisted ribbon turning in space, on a ground graded to
+   exactly the page's paper so it leaves no block of its own colour behind.
 
    A backdrop at every size — it is the hero's background, not a picture of one.
-   A wide screen has an empty right for the boxes to occupy. A narrow screen
+   A wide screen has an empty right for the object to occupy. A narrow screen
    does not, so there the graphic drops to a full-width band across the bottom
    of the hero, below the copy, with its top edge faded into the page. Only the
    landscape cut of this graphic exists, which the band suits: it is wide and
@@ -310,8 +310,8 @@ body {
   z-index: -1;
 }
 
-/* `contain`, not `cover`: the boxes sit in the middle of their frame, and
-   cropping to fill this panel would cut them in half. Letterboxing costs
+/* `contain`, not `cover`: the object sits in the middle of its frame, and
+   cropping to fill this panel would cut it in half. Letterboxing costs
    nothing here because the clip's ground is the page's own paper. */
 .hero-art .band-video {
   object-fit: contain;

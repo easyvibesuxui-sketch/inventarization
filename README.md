@@ -15,12 +15,12 @@ supersedes the other.
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Framework | Next.js 16 (App Router, Server Actions) |
-| Database & auth | Supabase (Postgres, RLS, Storage) |
-| Vision | Claude (`claude-opus-5`) via `@anthropic-ai/sdk` |
-| Styling | Tailwind CSS v4 |
+| Layer           | Choice                                           |
+| --------------- | ------------------------------------------------ |
+| Framework       | Next.js 16 (App Router, Server Actions)          |
+| Database & auth | Supabase (Postgres, RLS, Storage)                |
+| Vision          | Claude (`claude-opus-5`) via `@anthropic-ai/sdk` |
+| Styling         | Tailwind CSS v4                                  |
 
 ## Getting started
 
@@ -42,14 +42,14 @@ to get a shelf worth verifying without importing anything real.
 
 ### Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm test` | Unit tests (pricing rules, verification grading) |
-| `npm run test:rls` | Tenant-isolation test against `$DATABASE_URL` |
+| Command             | What it does                                     |
+| ------------------- | ------------------------------------------------ |
+| `npm run dev`       | Development server                               |
+| `npm run build`     | Production build                                 |
+| `npm run typecheck` | `tsc --noEmit`                                   |
+| `npm run lint`      | ESLint                                           |
+| `npm test`          | Unit tests (pricing rules, verification grading) |
+| `npm run test:rls`  | Tenant-isolation test against `$DATABASE_URL`    |
 
 ## Architecture
 
@@ -116,42 +116,94 @@ The signed-in app is English for now.
 
 ### Look and motion
 
-The marketing site is set as ink on paper — a warm off-white ground, one neutral
-ramp, hairline rules instead of cards, and no brand accent. Colour appears only
-where it carries meaning: the three verification verdicts.
+The site is built to a reference the client supplied — a screen recording of
+bitnomial.com. Its variation does not come from imagery; it comes from the page
+**stepping between grounds**, with a single hot accent.
 
-- **Two typefaces.** Noto Sans Georgian sets body text; BPG Paata Cond Caps
-  (self-hosted woff2 in `src/app/fonts/`) sets headings and the small caps
-  labels. Both are free for commercial use — Noto under the SIL Open Font
-  License, BPG Paata released freely by its author. The display face has **no
+- **Three grounds.** White `#fdfdfd`, grey `#e5e5e5`, near-black `#121212`.
+  Every section declares which one it stands on (`tone-paper` / `tone-sunk` /
+  `tone-ink`). The dark tone inverts the whole ramp rather than only the
+  background, so type, rules and muted text follow without each block knowing
+  where it landed. The home page runs paper → ink → grey → clip → grey → paper
+  → ink → clip → grey.
+
+  One trap worth remembering: `.tone-ink` sets its background from a literal,
+  not `var(--color-ink)`, because it redefines that token in the same rule and a
+  custom property resolves before it is used on the element that redefines it.
+  Using the token there paints a white section with white type on it.
+
+- **One accent**, the reference's vermilion `#fb694b`. It carries only what the
+  reader is meant to act on and the index numbers that count a list. Its labels
+  are set in **ink, not white** — white on this vermilion is 2.9:1 and fails at
+  every size, which is the reference's own solution.
+- **The column grid is drawn** — six hairlines running the full height of a
+  section, so the page reads as ruled paper rather than type floating in space.
+- **Two typefaces.** Helvetica Neue Georgian (Light/Roman/Bold, self-hosted
+  woff2 in `src/app/fonts/`) sets body text; BPG Paata Cond Caps sets headings,
+  the bracketed standfirsts and the small caps labels. The client holds the
+  Helvetica licence and asked for it specifically. The display face has **no
   lari sign**, so prices are always set in the body face.
-
-  Noto Sans Georgian is the only neutral grotesque on Google Fonts that carries
-  Georgian; the paid Helvetica Neue Georgian it replaced was licensed for desktop
-  use only, which does not cover webfont embedding.
-- **Grain** is one fixed SVG turbulence tile at `mix-blend-mode: multiply` — on a
-  light ground it should read as tooth in the paper, not as a glow. Deliberately
-  static: an animated full-viewport blended layer forces the whole page to
-  re-composite every frame and measurably starves the scroll transitions.
-- **Motion is quiet** — a short fade and a few pixels of travel, no blur or
-  scale. Above the fold uses `Rise`, a pure CSS animation that runs on first
-  paint so the hero never waits for hydration. Below the fold uses `Reveal`, an
-  IntersectionObserver that toggles one class and disconnects. Both are disabled
-  under `prefers-reduced-motion`, and a `<noscript>` rule unhides everything when
+- **Rounding is 12px**, one decision in `--radius-control` / `--radius-media`,
+  which everything clickable, typed into or looked at points at. Structural
+  hairline rules and the drawn grid stay square, and so do underlined text
+  links — they are links, not boxes.
+- **Grain** is one fixed SVG turbulence tile at `mix-blend-mode: multiply`.
+  Deliberately static: an animated full-viewport blended layer forces the whole
+  page to re-composite every frame and measurably starves the scroll
+  transitions.
+- **Motion is quiet** — a short fade and a few pixels of travel. Above the fold
+  uses `Rise`, a pure CSS animation that runs on first paint so the hero never
+  waits for hydration. Below the fold uses `Reveal`, an IntersectionObserver
+  that toggles one class and disconnects. Both are disabled under
+  `prefers-reduced-motion`, and a `<noscript>` rule unhides everything when
   scripting is off.
-- **One photograph**, black and white, in the section about look-alike variants —
-  the one place an image does work that prose cannot.
-- **Three background clips** — home hero, Services and Platform — under a scrim,
-  desaturated to match the photograph. They carry **no `autoplay` attribute**: an
-  IntersectionObserver starts playback when the band scrolls into view and pauses
-  it when it leaves, so a visitor who never reaches a section never decodes a
-  frame. Playback also pauses when the tab is hidden and never starts at all
-  under `prefers-reduced-motion`, where the poster is the whole treatment.
-  Each clip ships as VP9 and H.264 and loops seamlessly (the source is
-  concatenated with its own reverse); all six files together are about 1.2 MB.
-- **Rounding** is two tokens, `--radius-control` and `--radius-media`, so it is
-  decided once: controls and fields get one, pictures and video the other, and
-  the structural hairline rules stay square.
+- **One photograph**, in the section about look-alike variants — two
+  indistinguishable pale boxes on a shelf, which is the point that passage is
+  making.
+
+### The moving picture
+
+Two different things, and they behave differently on purpose.
+
+**The hero object** (`ribbon`) is a translucent band turning slowly in space. It
+is the one clip that starts on its own. It carries **no `autoplay` attribute**
+even so: the browser honours that attribute before any script runs, so a reader
+who asked for reduced motion would get the animation regardless. Playback starts
+from the effect instead, behind the same gate as everything else.
+
+Its ground is graded to exactly `#fdfdfd`, the page's paper. The raw clip came
+back on mid-grey with a cast shadow on an implied floor; lifting the input white
+point to the background's own level clips the ground to white and takes the
+shadow with it, and the saturation lost to that lift is put back. Matched, it
+leaves nothing behind but the object. **Any future clip needs the same
+treatment** — a clip whose ground is even sixteen levels off the page leaves a
+visible block wherever it is placed.
+
+- **Wide screens:** a right-hand panel, `object-fit: contain`, faded in from the
+  left so the headline clears it.
+- **Narrow screens:** centred in the hero and scaled past its width, so it runs
+  _behind_ the headline and paragraph and bleeds off both sides, held at half
+  opacity so the type stays the thing you read first. `contain` there too —
+  cropping a wide clip to fill a tall phone blows the object up until it floods
+  the hero.
+
+**Three warehouse clips** (`aisle`, `scan`, `racks`) sit behind individual
+sections and **play only while the reader is scrolling**, settling 400ms after
+they stop. A visitor who never reaches a section never decodes a frame; a hidden
+tab stops them; reduced motion never starts them.
+
+Every clip is cut **both ways round** — landscape and portrait — and the screen
+picks by aspect ratio at mount, re-picking on rotation. This matters more than
+it sounds: `object-fit: cover` on a 16:9 frame in a portrait viewport keeps
+roughly the middle quarter of its width and magnifies it, which throws the
+composition away and returns a soft grey field. Nothing is rendered until the
+orientation is known, so exactly one set is ever fetched — rendering a guess
+first makes a phone download one set, discard it on hydration and download the
+other.
+
+Each clip ships as H.264 and VP9 and loops seamlessly (the source is
+concatenated with its own reverse). All of `public/video` is about 6 MB, but a
+given device loads one orientation of one or two clips.
 
 ### Layout
 
@@ -169,21 +221,55 @@ src/
     supabase/         browser, server and proxy clients
     verification/     prompt, schema, analysis call, grading
   components/
-    marketing/        header, footer, language switcher, mobile nav, page shell,
+    marketing/        header, footer, language switcher, mobile nav,
+                      section (the three grounds), page shell, band-video,
                       contact form, grain, Rise/Reveal motion
-  images/             photography (webp, black and white)
+  images/             photography (webp)
   app/fonts/          self-hosted body and display faces
+public/
+  video/              six warehouse cuts + the hero object, each with a poster
 supabase/
   migrations/         schema, integrity, RLS, storage, RPCs, views, grants,
                       contact requests
   tests/              tenant isolation
 ```
 
+## Deployment
+
+The site is a stock Next.js app; Vercel builds it from the repository with no
+special configuration. The production branch is `claude/new-session-rcwhz3` —
+there is no `main` in this repository.
+
+Environment variables it expects, all optional for the public site and required
+for the signed-in half:
+
+| Variable                        | Used by                              |
+| ------------------------------- | ------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | browser, server and proxy clients    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the same                             |
+| `SUPABASE_SERVICE_ROLE_KEY`     | the verify route, for Storage writes |
+| `ANTHROPIC_API_KEY`             | the verification call                |
+
+Without them the public site still renders: `isSupabaseConfigured()` gates the
+proxy, `requireSession()` and the auth actions, so a deployment with no Supabase
+project serves the marketing pages and sends the app routes to `/login` instead
+of throwing.
+
+**Current state.** The live site is `https://inverse-xi.vercel.app`, deployed
+from a Vercel account that is being moved away from. The replacement account
+(`katsitadzeggg-1422's projects`) is empty, and linking the repository to it
+fails with `repo_no_access`: its GitHub identity has no access to
+`easyvibesuxui-sketch/inventarization`. Connecting that GitHub account in Vercel,
+or granting the Vercel GitHub App access to the repository, is the one
+outstanding step — after which the project links and auto-deploys on push as
+before.
+
 ## Status against the project handoff
 
 Done:
 
 - The public site: nine pages in Georgian and English, with a contact form
+- A clients section on the home page, nine named clients in both locales
 - Platform page and pricing calculator, drawn from the product handoff brief
 - Multi-tenant schema and RLS policies, with an isolation test
 - Verification app on real backend storage — private Supabase Storage bucket plus
@@ -203,7 +289,14 @@ Deliberately unfinished:
   no checkout, webhooks or plan enforcement yet.
 - **Team invitations** — an owner or admin can see the team, but there is no invite flow.
 - **The signed-in app has not had a design pass** on the current palette; its
-  colour tokens were migrated mechanically so it stays coherent. The sign-in
-  page is the exception — it is the bridge from the public site, so it borrows
-  the site's vocabulary. The entrance to it sits in the site footer rather than
-  the header: the platform is an internal tool in pilot, not a public product.
+  colour tokens were migrated mechanically so it stays coherent, and its
+  corners now point at the same radius token as the site. The sign-in page is
+  the exception — it is the bridge from the public site, so it borrows the
+  site's vocabulary. The entrance to it sits in the site footer rather than the
+  header: the platform is an internal tool in pilot, not a public product.
+- **The English client names are transliterations** and want a check before
+  launch — `Skutskuti` in particular, which may well be styled some other way in
+  Latin. The three descriptive names are translated rather than transliterated.
+- **No portrait cut of the hero object** exists; it is pinned to the landscape
+  cut at both sizes, which the composition suits. The three warehouse clips do
+  have both.
